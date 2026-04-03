@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>⚡ ULTRA ADMIN | Turbo Delete System</title>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    :root {
+      --bg-deep: #0a0f1c;
+      --surface: #111827;
+      --card-bg: #1e293b;
+      --border-glow: #334155;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --accent: #6366f1;
+      --danger: #f43f5e;
+      --success: #10b981;
+      --warning: #f59e0b;
+    }
+
+    body {
+      background: var(--bg-deep);
+      color: var(--text-primary);
+      overflow-x: hidden;
+    }
+
+    /* Loader */
+    #loader-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 15, 28, 0.96);
+      backdrop-filter: blur(10px);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      transition: all 0.4s ease;
+    }
+
+    .spinner {
+      width: 55px;
+      height: 55px;
+      border: 5px solid rgba(99, 102, 241, 0.2);
+      border-top: 5px solid var(--accent);
+      border-radius: 50%;
+      animation: spin 1s cubic-bezier(0.68, -0.55, 0.265, 1.55) infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Header */
+    .glass-header {
+      background: rgba(17, 24, 39, 0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-glow);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 60;
+    }
+
+    .logo {
+      font-size: 1.6rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #a5f3fc, #818cf8, #c084fc);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .stats-badge {
+      background: rgba(99, 102, 241, 0.2);
+      padding: 0.5rem 1.3rem;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 2rem auto;
+      padding: 0 1.5rem;
+    }
+
+    .tab-container {
+      display: flex;
+      gap: 0.8rem;
+      background: var(--surface);
+      padding: 0.5rem;
+      border-radius: 20px;
+      width: fit-content;
+      margin-bottom: 2rem;
+      border: 1px solid var(--border-glow);
+    }
+
+    .tab-btn {
+      background: transparent;
+      padding: 0.6rem 1.6rem;
+      border-radius: 40px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: white;
+      box-shadow: 0 0 10px rgba(99,102,241,0.3);
+    }
+
+    /* Bulk Card */
+    .bulk-card {
+      background: var(--card-bg);
+      border-radius: 24px;
+      border: 1px solid var(--border-glow);
+      padding: 1.2rem 1.8rem;
+      margin-bottom: 2rem;
+      transition: all 0.2s;
+    }
+
+    .bulk-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1rem;
+      margin-top: 0.5rem;
+    }
+
+    .brand-select {
+      background: var(--bg-deep);
+      border: 1px solid var(--border-glow);
+      padding: 0.7rem 1.2rem;
+      border-radius: 40px;
+      color: white;
+      font-weight: 500;
+      min-width: 220px;
+      cursor: pointer;
+    }
+
+    .brand-stats {
+      background: #0f172a;
+      padding: 0.3rem 1rem;
+      border-radius: 30px;
+      font-size: 0.85rem;
+    }
+
+    .btn-bulk {
+      background: rgba(244, 63, 94, 0.2);
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.5);
+      padding: 0.5rem 1.2rem;
+      border-radius: 40px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-bulk:hover {
+      background: var(--danger);
+      color: white;
+      transform: translateY(-2px);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      padding: 0.7rem 1.5rem;
+      border-radius: 40px;
+      border: none;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-primary:hover {
+      background: #4f46e5;
+      transform: translateY(-2px);
+    }
+
+    .table-wrapper {
+      background: var(--surface);
+      border-radius: 24px;
+      border: 1px solid var(--border-glow);
+      overflow-x: auto;
+      box-shadow: 0 10px 25px -5px rgba(0,0,0,0.3);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 1rem 1.2rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border-glow);
+    }
+
+    th {
+      background: #0f172a;
+      color: #cbd5e1;
+      font-size: 0.75rem;
+      letter-spacing: 1px;
+    }
+
+    tr:hover td {
+      background: rgba(99, 102, 241, 0.05);
+    }
+
+    .badge-owner {
+      background: rgba(234, 179, 8, 0.2);
+      color: #fde047;
+      padding: 0.2rem 0.6rem;
+      border-radius: 20px;
+    }
+
+    .badge-brand {
+      background: rgba(56, 189, 248, 0.15);
+      padding: 0.2rem 0.6rem;
+      border-radius: 20px;
+      color: #7dd3fc;
+    }
+
+    .ip-danger {
+      color: #f87171;
+      font-weight: 700;
+    }
+
+    .btn-delete {
+      background: transparent;
+      border: 1px solid rgba(244, 63, 94, 0.5);
+      color: #fda4af;
+      padding: 0.3rem 1rem;
+      border-radius: 30px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-delete:hover {
+      background: var(--danger);
+      color: white;
+    }
+
+    .btn-view {
+      background: rgba(99, 102, 241, 0.2);
+      border: none;
+      padding: 0.4rem 1.2rem;
+      border-radius: 30px;
+      color: #a5b4fc;
+      cursor: pointer;
+    }
+
+    /* Progress Modal */
+    .progress-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.85);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .progress-card {
+      background: #1e293b;
+      border-radius: 32px;
+      padding: 2rem;
+      min-width: 320px;
+      text-align: center;
+      border: 1px solid var(--border-glow);
+    }
+
+    .progress-bar-container {
+      width: 100%;
+      background: #0f172a;
+      border-radius: 30px;
+      margin: 1rem 0;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 10px;
+      background: linear-gradient(90deg, #f43f5e, #facc15);
+      transition: width 0.2s ease;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 25px;
+      right: 25px;
+      background: #1e293b;
+      border-left: 5px solid var(--success);
+      padding: 0.9rem 1.5rem;
+      border-radius: 14px;
+      transform: translateY(120px);
+      transition: 0.3s cubic-bezier(0.34, 1.2, 0.64, 1);
+      z-index: 300;
+      font-weight: 500;
+      box-shadow: 0 10px 25px black;
+    }
+
+    .toast.show { transform: translateY(0); }
+    .toast.error { border-left-color: var(--danger); }
+
+    @media (max-width: 700px) {
+      .bulk-controls { flex-direction: column; align-items: stretch; }
+      .container { padding: 0 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="loader-overlay">
+  <div class="spinner"></div>
+  <div style="margin-top: 1rem; font-weight: 500;">CONNECTING TO FIREBASE</div>
+  <div id="loaderStatus" style="margin-top: 0.5rem; font-size: 0.8rem;">Initializing...</div>
+</div>
+
+<header class="glass-header">
+  <div class="logo">⚡ ULTRA ADMIN • TURBO DELETE</div>
+  <div class="stats-badge">
+    👥 TOTAL: <span id="totalUserCount">0</span> &nbsp;|&nbsp; ⚠️ MULTI-IP: <span id="duplicateIpCount">0</span>
+  </div>
+</header>
+
+<div class="container">
+  <div class="tab-container">
+    <button class="tab-btn active" id="tab-all" onclick="setTabFilter('all')">🌍 ALL USERS</button>
+    <button class="tab-btn" id="tab-dup" onclick="setTabFilter('dup')">📡 MULTI-IP CLUSTERS</button>
+  </div>
+
+  <!-- IMPROVED BULK DELETE PANEL -->
+  <div class="bulk-card">
+    <div style="font-weight: bold; margin-bottom: 1rem; font-size: 1.2rem; display: flex; align-items: center; gap: 10px;">
+      🚀 MASS DELETE ENGINE <span style="font-size: 0.7rem; background: #2d3748; padding: 0.2rem 0.6rem; border-radius: 20px;">Concurrent x25</span>
+    </div>
+    <div class="bulk-controls">
+      <select id="brandSelect" class="brand-select">
+        <option value="">-- Select Brand --</option>
+      </select>
+      <div class="brand-stats" id="brandAvailableCount">📊 Available: 0 users</div>
+      <div class="bulk-buttons" style="display: flex; gap: 0.7rem; flex-wrap: wrap;">
+        <button class="btn-bulk" data-limit="100">🔥 DELETE 100</button>
+        <button class="btn-bulk" data-limit="300">🔥 DELETE 300</button>
+        <button class="btn-bulk" data-limit="500">🔥 DELETE 500</button>
+        <button class="btn-bulk" data-limit="1000">🔥 DELETE 1000</button>
+        <button class="btn-bulk" data-limit="ALL">⚠️ DELETE ALL [brand]</button>
+      </div>
+    </div>
+    <div style="font-size: 0.7rem; margin-top: 0.8rem; color: #94a3b8;">⚡ 25 concurrent deletions | Real-time progress | Instant UI sync</div>
+  </div>
+
+  <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; align-items: center;">
+    <div style="flex:1; position: relative;">
+      <input id="searchBox" placeholder="🔍 Search Mobile or IP..." oninput="renderTables()" style="width:100%; background: var(--surface); border:1px solid var(--border-glow); color:white; border-radius:40px; padding:0.7rem 1rem;">
+    </div>
+    <button class="btn-primary" onclick="openAdd()">➕ ADD OWNER</button>
+    <button class="btn-primary" onclick="manualReload()" style="background: #475569;">⟳ RELOAD</button>
+  </div>
+
+  <!-- TABLES -->
+  <div class="table-wrapper" id="view-all">
+    <table>
+      <thead><tr><th>MOBILE</th><th>BRAND</th><th>IP</th><th>BATTERY</th><th>BALANCE</th><th>DATE</th><th>ACTION</th></tr></thead>
+      <tbody id="allUserTable"><tr><td colspan="7" style="text-align:center;">Loading data...</td></tr></tbody>
+    </table>
+  </div>
+
+  <div class="table-wrapper" id="view-dup" style="display:none;">
+    <table><thead><tr><th>IP ADDRESS</th><th>ACCOUNTS</th><th>STATUS</th><th>ACTION</th></tr></thead>
+    <tbody id="dupIpTable"></tbody>
+  </table>
+  </div>
+</div>
+
+<!-- Modals -->
+<div id="ipDetailsModal" class="progress-modal" style="display:none;"><div class="progress-card" style="max-width:700px; width:90%;"><h3>🌐 IP: <span id="modalIpTitle"></span></h3><div id="modalIpList" style="max-height:400px; overflow:auto;"></div><button class="btn-primary" onclick="closeIpModal()" style="margin-top:1rem;">Close</button></div></div>
+<div id="addModal" class="progress-modal" style="display:none;"><div class="progress-card"><h3>Add Owner</h3><input id="uMobile" placeholder="Mobile Number" style="background:#0f172a; border:1px solid #334155; color:white; padding:0.7rem; border-radius:30px; width:100%; margin:1rem 0;"><div style="display:flex; gap:1rem;"><button class="btn-primary" onclick="addUser()">Save</button><button class="btn-primary" onclick="closeAdd()" style="background:#475569;">Cancel</button></div></div></div>
+<div id="deleteModal" class="progress-modal" style="display:none;"><div class="progress-card"><p id="deleteMsg"></p><div style="display:flex; gap:1rem; margin-top:1rem;"><button class="btn-bulk" onclick="confirmDelete()" style="background:var(--danger); color:white;">Delete</button><button class="btn-primary" onclick="closeDelete()" style="background:#475569;">Cancel</button></div></div></div>
+
+<!-- Bulk Delete Progress Modal (dynamic) -->
+<div id="bulkProgressModal" class="progress-modal" style="display:none;">
+  <div class="progress-card">
+    <h3 id="bulkProgressTitle">🔥 Deleting Users</h3>
+    <div class="progress-bar-container"><div id="bulkProgressFill" class="progress-fill" style="width:0%"></div></div>
+    <p id="bulkProgressStats">0 / 0 deleted</p>
+    <p id="bulkProgressDetail" style="font-size:0.8rem; margin-top:0.5rem;">Processing...</p>
+  </div>
+</div>
+
+<div class="toast" id="toast">✔️ Done</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+
+<script>
+  // ==================== CONFIG ====================
+  const firebaseConfig = {
+    apiKey: "AIzaSyA0-M68dNAM9gyd7CbY6XSwZAXU-zlSMH0",
+    authDomain: "dkx1-ee070.firebaseapp.com",
+    databaseURL: "https://funxjahid-default-rtdb.firebaseio.com",
+    projectId: "dkx1-ee070",
+    appId: "1:407064717598:web:b971eea511775c2cd5c10f"
+  };
+
+  let db = null;
+  let allUsers = [];
+  let groupedByIp = {};
+  let activeTab = "all";
+  let deleteId = null;
+  let currentOpenIp = null;
+
+  // Helpers
+  function escapeHtml(str) { return String(str ?? "").replace(/[&<>]/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;' }[m])); }
+  function parseDate(dateStr) {
+    try {
+      if(!dateStr) return new Date(0);
+      let parts = String(dateStr).split(" ");
+      if(parts.length >= 2) {
+        let d = parts[0].split("/");
+        let t = parts[1].split(":");
+        if(d.length === 3) return new Date(parseInt(d[2]), parseInt(d[1])-1, parseInt(d[0]), parseInt(t[0])||0, parseInt(t[1])||0);
+      }
+      return new Date(dateStr);
+    } catch(e) { return new Date(0); }
+  }
+
+  function groupUsersByIp() {
+    groupedByIp = {};
+    allUsers.forEach(u => { let ip = String(u.ip || "N/A").trim(); if(!groupedByIp[ip]) groupedByIp[ip] = []; groupedByIp[ip].push(u); });
+  }
+  function updateCounters() {
+    let dup = 0;
+    for(let ip in groupedByIp) if(ip !== "N/A" && ip !== "Manual/No IP" && groupedByIp[ip].length > 1) dup++;
+    document.getElementById("totalUserCount").innerText = allUsers.length;
+    document.getElementById("duplicateIpCount").innerText = dup;
+  }
+  function updateBrandDropdown() {
+    let brands = new Set();
+    allUsers.forEach(u => { let b = (u.brand || "Unknown").trim(); if(b) brands.add(b); });
+    let select = document.getElementById("brandSelect");
+    let currentVal = select.value;
+    select.innerHTML = '<option value="">-- Select Brand --</option>';
+    [...brands].sort().forEach(b => {
+      let count = allUsers.filter(u => (u.brand || "Unknown").trim() === b).length;
+      let opt = document.createElement("option");
+      opt.value = b;
+      opt.textContent = `${b} (${count})`;
+      select.appendChild(opt);
+    });
+    if(currentVal && brands.has(currentVal)) select.value = currentVal;
+    else select.value = "";
+    updateBrandStats();
+  }
+  function updateBrandStats() {
+    let brand = document.getElementById("brandSelect").value;
+    if(!brand) { document.getElementById("brandAvailableCount").innerHTML = "📊 Available: 0 users"; return; }
+    let count = allUsers.filter(u => (u.brand || "Unknown").trim() === brand).length;
+    document.getElementById("brandAvailableCount").innerHTML = `📊 Available: ${count} user${count !== 1 ? 's' : ''}`;
+  }
+
+  // Rendering
+  function renderAllUsers() {
+    let tbody = document.getElementById("allUserTable");
+    let query = document.getElementById("searchBox").value.toLowerCase().trim();
+    let filtered = allUsers.filter(u => u.mobile.toLowerCase().includes(query) || u.ip.toLowerCase().includes(query));
+    filtered.sort((a,b) => parseDate(b.time) - parseDate(a.time));
+    if(filtered.length === 0) { tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">No users found</td></tr>'; return; }
+    let html = "";
+    filtered.forEach(u => {
+      let isOwner = (u.brand || "").toLowerCase() === "owner";
+      let brandBadge = isOwner ? '<span class="badge-owner">👑 OWNER</span>' : `<span class="badge-brand">${escapeHtml(u.brand)}</span>`;
+      let ipKey = String(u.ip).trim();
+      let isDup = groupedByIp[ipKey] && groupedByIp[ipKey].length > 1 && ipKey !== "N/A" && ipKey !== "Manual/No IP";
+      let ipClass = isDup ? "ip-danger" : "";
+      let battVal = parseInt(u.battery);
+      let battColor = (!isNaN(battVal) && battVal <= 20) ? "#f87171" : "inherit";
+      html += `<tr>
+        <td><strong>${escapeHtml(u.mobile)}</strong></td>
+        <td>${brandBadge}</td>
+        <td class="${ipClass}">${escapeHtml(u.ip)}</td>
+        <td style="color:${battColor};">${escapeHtml(u.battery)}</td>
+        <td style="color:#facc15;">₹${escapeHtml(u.balance)}</td>
+        <td style="font-size:0.8rem;">${escapeHtml(u.time)}</td>
+        <td><button class="btn-delete" onclick="singleDelete('${u._id}', '${escapeHtml(u.mobile)}')">Delete</button></td>
+      </tr>`;
+    });
+    tbody.innerHTML = html;
+  }
+
+  function renderDuplicateIps() {
+    let tbody = document.getElementById("dupIpTable");
+    let query = document.getElementById("searchBox").value.toLowerCase().trim();
+    let dupIps = Object.keys(groupedByIp).filter(ip => ip !== "N/A" && ip !== "Manual/No IP" && groupedByIp[ip].length > 1 && ip.toLowerCase().includes(query));
+    dupIps.sort((a,b) => groupedByIp[b].length - groupedByIp[a].length);
+    if(dupIps.length === 0) { tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;">No duplicate IP clusters</td></tr>'; return; }
+    let html = "";
+    dupIps.forEach(ip => {
+      let count = groupedByIp[ip].length;
+      html += `<tr>
+        <td class="ip-danger">🔴 ${escapeHtml(ip)}</td>
+        <td><strong style="color:#f87171;">${count}</strong> devices</td>
+        <td><span style="background:#ff4d4d20; padding:0.2rem 0.6rem; border-radius:20px;">⚠️ Multiple</span></td>
+        <td><button class="btn-view" onclick="openIpModal('${escapeHtml(ip)}')">📋 View All</button></td>
+      </tr>`;
+    });
+    tbody.innerHTML = html;
+  }
+
+  function renderTables() { if(activeTab === "all") renderAllUsers(); else renderDuplicateIps(); }
+  function refreshEverything() { groupUsersByIp(); updateCounters(); updateBrandDropdown(); renderTables(); }
+
+  // ========== IMPROVED DELETE SYSTEM ==========
+  // Single delete with optimistic UI (instant)
+  window.singleDelete = function(id, mobile) {
+    deleteId = id;
+    document.getElementById("deleteMsg").innerHTML = `Delete <strong>${mobile}</strong>? This action is permanent.`;
+    document.getElementById("deleteModal").style.display = "flex";
+  };
+  window.confirmDelete = async function() {
+    if(!deleteId) return;
+    closeDelete();
+    showToast(`🗑️ Deleting...`, false);
+    try {
+      await db.ref("dbRef/" + deleteId).remove();
+      showToast(`✅ Deleted successfully`, false);
+    } catch(e) { showToast(`Delete failed: ${e.message}`, "error"); }
+    deleteId = null;
+  };
+  window.closeDelete = function() { document.getElementById("deleteModal").style.display = "none"; deleteId = null; };
+
+  // Bulk delete with concurrency control (25 at a time) + progress modal
+  async function deleteWithConcurrency(items, concurrency = 25, onProgress) {
+    let results = [];
+    for(let i = 0; i < items.length; i += concurrency) {
+      let batch = items.slice(i, i + concurrency);
+      let batchPromises = batch.map(item => db.ref("dbRef/" + item._id).remove().then(() => true).catch(() => false));
+      let batchResults = await Promise.all(batchPromises);
+      results.push(...batchResults);
+      let completed = Math.min(i + batch.length, items.length);
+      if(onProgress) onProgress(completed, items.length);
+    }
+    return results;
+  }
+
+  window.requestBulkDelete = async function(limitValue, brand) {
+    let totalAvailable = allUsers.filter(u => (u.brand || "Unknown").trim() === brand).length;
+    if(totalAvailable === 0) { showToast(`No users with brand "${brand}"`, "error"); return; }
+    let deleteCount = (limitValue === 'ALL') ? totalAvailable : Math.min(parseInt(limitValue), totalAvailable);
+    if(deleteCount <= 0) return;
+
+    // Get users sorted newest first
+    let brandUsers = allUsers.filter(u => (u.brand || "Unknown").trim() === brand);
+    brandUsers.sort((a,b) => parseDate(b.time) - parseDate(a.time));
+    let toDelete = brandUsers.slice(0, deleteCount);
+
+    // Show progress modal
+    let modal = document.getElementById("bulkProgressModal");
+    let fill = document.getElementById("bulkProgressFill");
+    let stats = document.getElementById("bulkProgressStats");
+    let detail = document.getElementById("bulkProgressDetail");
+    document.getElementById("bulkProgressTitle").innerHTML = `🔥 Deleting ${toDelete.length} users (Brand: ${brand})`;
+    fill.style.width = "0%";
+    stats.innerText = `0 / ${toDelete.length} deleted`;
+    detail.innerText = `Using concurrency 25 ...`;
+    modal.style.display = "flex";
+
+    let startTime = Date.now();
+    let results = await deleteWithConcurrency(toDelete, 25, (completed, total) => {
+      let percent = (completed / total) * 100;
+      fill.style.width = percent + "%";
+      stats.innerText = `${completed} / ${total} deleted`;
+    });
+    let successCount = results.filter(r => r === true).length;
+    let failCount = results.length - successCount;
+    let elapsed = ((Date.now() - startTime) / 1000).toFixed(1);
+    modal.style.display = "none";
+    if(successCount > 0) showToast(`✅ Deleted ${successCount} users from ${brand} in ${elapsed}s`, failCount ? "error" : false);
+    if(failCount > 0) showToast(`⚠️ ${failCount} deletions failed`, "error");
+  };
+
+  // Attach bulk buttons
+  document.querySelectorAll(".btn-bulk").forEach(btn => {
+    btn.addEventListener("click", () => {
+      let limit = btn.getAttribute("data-limit");
+      let brand = document.getElementById("brandSelect").value;
+      if(!brand) { showToast("Please select a brand first", "error"); return; }
+      requestBulkDelete(limit, brand);
+    });
+  });
+
+  // ========== FIREBASE & DATA ==========
+  function initFirebase() {
+    try {
+      if(firebase.apps.length) firebase.app().delete();
+      firebase.initializeApp(firebaseConfig);
+      db = firebase.database();
+      const loader = document.getElementById("loader-overlay");
+      const statusDiv = document.getElementById("loaderStatus");
+      statusDiv.innerText = "Listening to realtime updates...";
+      
+      db.ref("dbRef").on("value", (snapshot) => {
+        let data = snapshot.val() || {};
+        allUsers = Object.keys(data).map(key => {
+          let val = data[key];
+          return {
+            _id: key,
+            mobile: val.mobile || key,
+            brand: val.brand || "Unknown",
+            ip: val.ip || "N/A",
+            battery: val.battery || "N/A",
+            balance: val.balance || "0",
+            time: val.time || "-"
+          };
+        }).filter(u => u.mobile.trim() !== "");
+        refreshEverything();
+        if(loader.style.display !== "none") {
+          loader.style.opacity = "0";
+          setTimeout(() => { loader.style.display = "none"; }, 400);
+        }
+        showToast(`📡 Synced: ${allUsers.length} users`, false);
+      }, (error) => {
+        console.error(error);
+        statusDiv.innerText = "ERROR: " + (error.message || "Permission denied");
+        showToast("Firebase error: " + error.message, "error");
+      });
+    } catch(e) {
+      console.error(e);
+      document.getElementById("loaderStatus").innerText = "Init failed: " + e.message;
+    }
+  }
+
+  window.manualReload = function() { if(db) { showToast("Reloading...", false); db.ref("dbRef").once("value").then(()=>showToast("Reloaded")); } else { initFirebase(); } };
+  window.openIpModal = function(ip) {
+    currentOpenIp = ip;
+    let users = groupedByIp[ip] || [];
+    document.getElementById("modalIpTitle").innerText = ip;
+    let html = `<table style="width:100%; border-collapse:collapse;"><thead><tr><th>Mobile</th><th>Brand</th><th>Battery</th><th>Date</th><th></th></tr></thead><tbody>`;
+    users.forEach(u => {
+      html += `<tr><td>${escapeHtml(u.mobile)}</td><td>${escapeHtml(u.brand)}</td><td>${escapeHtml(u.battery)}</td><td>${escapeHtml(u.time)}</td><td><button class="btn-delete" onclick="singleDelete('${u._id}','${escapeHtml(u.mobile)}'); closeIpModal();">Delete</button></td></tr>`;
+    });
+    html += `</tbody></table>`;
+    document.getElementById("modalIpList").innerHTML = html;
+    document.getElementById("ipDetailsModal").style.display = "flex";
+  };
+  window.closeIpModal = function() { document.getElementById("ipDetailsModal").style.display = "none"; };
+  window.openAdd = function() { document.getElementById("addModal").style.display = "flex"; };
+  window.closeAdd = function() { document.getElementById("addModal").style.display = "none"; };
+  window.addUser = function() {
+    let mobile = document.getElementById("uMobile").value.trim();
+    if(!mobile) { showToast("Mobile required", "error"); return; }
+    let now = new Date();
+    let timeStr = `${now.getDate().toString().padStart(2,"0")}/${(now.getMonth()+1).toString().padStart(2,"0")}/${now.getFullYear()} ${now.getHours().toString().padStart(2,"0")}:${now.getMinutes().toString().padStart(2,"0")}`;
+    db.ref("dbRef/" + mobile).set({ mobile, brand: "Owner", ip: "Manual/No IP", battery: "N/A", balance: "0", time: timeStr }).then(() => { showToast("Owner added"); closeAdd(); }).catch(e => showToast(e.message, "error"));
+  };
+  window.setTabFilter = function(mode) {
+    activeTab = mode;
+    document.getElementById("view-all").style.display = mode === "all" ? "block" : "none";
+    document.getElementById("view-dup").style.display = mode === "all" ? "none" : "block";
+    document.querySelectorAll(".tab-btn").forEach(btn => btn.classList.remove("active"));
+    document.getElementById(`tab-${mode}`).classList.add("active");
+    renderTables();
+  };
+  function showToast(msg, isError) {
+    let t = document.getElementById("toast");
+    t.innerText = msg;
+    t.className = "toast show" + (isError ? " error" : "");
+    setTimeout(() => t.classList.remove("show"), 3000);
+  }
+
+  // Start
+  initFirebase();
+</script>
+</body>
+</html>
